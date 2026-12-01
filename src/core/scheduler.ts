@@ -53,7 +53,14 @@ export class ActionScheduler {
   private async executeStep(step: MicroStep, token: CancellationToken): Promise<void> {
     switch (step.kind) {
       case 'openFile':
-        await this.ports.editor.openFile({ path: step.path, create: step.create });
+        await this.ports.editor.openFile({
+          path: step.path,
+          create: step.create,
+          split: step.split,
+        });
+        break;
+      case 'focusEditor':
+        await this.ports.editor.focusEditor(step.path);
         break;
       case 'key':
         if (step.delayMs > 0) {

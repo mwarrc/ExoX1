@@ -28,7 +28,17 @@ export function compileScript(options: CompileOptions): readonly MicroStep[] {
 
     switch (action.op) {
       case 'openFile':
-        steps.push({ kind: 'openFile', path: action.path, create: action.create });
+        steps.push({
+          kind: 'openFile',
+          path: action.path,
+          create: action.create,
+          split: action.split,
+        });
+        previousChar = undefined;
+        break;
+      case 'focusEditor':
+        steps.push({ kind: 'focusEditor', path: action.path });
+        previousChar = undefined;
         break;
       case 'type':
         for (const char of action.text) {

@@ -10,4 +10,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Action scripts with JSON/JSONC parsing, zod validation, and editor IntelliSense for a v1 subset (`openFile`, `type`, `think`).
 - Seeded RNG, persona presets, and log-normal keystroke timing.
 - Cancellable scheduler with pause/resume/stop, status-bar controls, and a scratch-workspace sandbox.
+- Permanent `$(play) Exo1X: Run` status-bar button for one-click script selection.
+- Activity-bar control panel with run/pause/stop controls, live progress, and persona, seed, and speed settings.
+- Split-editor support with `openFile.split` and path-based `focusEditor` switching, plus a `split-editors` example script.
 - Minimal integration test that checks command registration.

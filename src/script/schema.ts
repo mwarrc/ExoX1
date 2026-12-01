@@ -14,6 +14,13 @@ const openFileActionSchema = z.object({
   op: z.literal('openFile'),
   path: z.string().min(1),
   create: z.boolean().default(true),
+  split: z.boolean().default(false),
+});
+
+const focusEditorActionSchema = z.object({
+  ...actionMetadataSchema,
+  op: z.literal('focusEditor'),
+  path: z.string().min(1),
 });
 
 const typeActionSchema = z.object({
@@ -31,6 +38,7 @@ const thinkActionSchema = z.object({
 /** Union of all supported v1 actions. */
 export const actionSchema = z.discriminatedUnion('op', [
   openFileActionSchema,
+  focusEditorActionSchema,
   typeActionSchema,
   thinkActionSchema,
 ]);

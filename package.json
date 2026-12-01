@@ -25,13 +25,42 @@
     "onCommand:ghosttype.recordStart",
     "onCommand:ghosttype.recordStop",
     "onCommand:ghosttype.pickPersona",
-    "onCommand:ghosttype.openPanel"
+    "onCommand:ghosttype.openPanel",
+    "onView:exo1x.controlPanel"
   ],
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "exo1x",
+          "title": "Exo1X",
+          "icon": "media/exo1x.svg"
+        }
+      ]
+    },
+    "views": {
+      "exo1x": [
+        {
+          "id": "exo1x.controlPanel",
+          "name": "Control Panel",
+          "type": "webview"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "ghosttype.runScript",
+          "when": "view == exo1x.controlPanel",
+          "group": "navigation@1"
+        }
+      ]
+    },
     "commands": [
       {
         "command": "ghosttype.runScript",
-        "title": "Exo1X: Run Script"
+        "title": "Exo1X: Run Script",
+        "icon": "$(play)"
       },
       {
         "command": "ghosttype.runSelection",

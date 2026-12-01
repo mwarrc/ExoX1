@@ -1,0 +1,109 @@
+{
+  // Opens several files in splits, types, makes mistakes, scrolls back,
+  // edits and deletes earlier code, wanders between editors, runs the terminal.
+  // NOTE: this is JSONC (comments allowed). Parse with `jsonc-parser`, not JSON.parse.
+  "version": 2,
+  "seed": 2024,
+  "persona": "careful",
+  "workspace": "scratch",
+
+  // Applied for the session and restored afterwards, so typed "\n" and "{"
+  // don't trigger auto-indent / auto-close and double up the script's own text.
+  "settings": {
+    "editor.autoClosingBrackets": "never",
+    "editor.autoClosingQuotes": "never",
+    "editor.autoIndent": "none",
+    "editor.formatOnType": false,
+    "editor.suggestOnTriggerCharacters": false,
+    "editor.quickSuggestions": false
+  },
+
+  // Defaults inherited by every "type" action unless overridden.
+  "defaults": {
+    "type": {
+      "mistakes": { "rate": 0.03, "fix": "backspace", "noticeDelayMs": [150, 600] }
+    }
+  },
+
+  "actions": [
+    // ── Phase 1: first file ─────────────────────────────────────────────
+    { "op": "openFile", "path": "src/app.ts", "create": true },
+    { "op": "type", "text": "import { add } from \"./util\";\n\n" },
+    { "op": "type", "text": "function main() {\n" },
+    { "op": "think", "ms": [500, 1200] },
+
+    // ── Phase 2: second file in a split to the right ────────────────────
+    { "op": "openFile", "path": "src/util.ts", "create": true, "split": "right" },
+    { "op": "type", "text": "export function add(a: number, b: number): number {\n  return a + b;\n}\n" },
+    { "op": "think", "ms": [600, 1400] },
+    { "op": "type", "text": "\nexport function sub(a: number, b: number): number {\n  return a + b;\n}\n" },
+
+    // Spot the bug in sub() a moment later and fix it.
+    { "op": "think", "ms": [900, 1800] },
+    { "op": "replace", "find": "return a + b;\n}\n", "occurrence": 2, "with": "return a - b;\n}\n" },
+    { "op": "save" },
+
+    // ── Phase 3: back to the first file, finish main() ──────────────────
+    { "op": "focusEditor", "path": "src/app.ts" },
+    { "op": "gotoLine", "line": "end" },
+    { "op": "type", "text": "  const total = add(1, 2);\n  console.log(total);\n}\n\nmain();\n" },
+    { "op": "think", "ms": [500, 1000] },
+
+    // Scroll up like someone re-reading, then come back down.
+    { "op": "scroll", "to": "top", "pace": "read" },
+    { "op": "think", "ms": [1200, 2500] },
+    { "op": "scroll", "to": "bottom", "pace": "skim" },
+
+    // Change an earlier value: jump to it, select it, retype it.
+    { "op": "replace", "find": "add(1, 2)", "with": "add(40, 2)" },
+
+    // Delete a whole line, pause, then write a nicer one.
+    { "op": "deleteText", "find": "  console.log(total);\n" },
+    { "op": "think", "ms": [700, 1500] },
+    { "op": "insertAfter", "find": "const total = add(40, 2);\n", "text": "  console.log(`total = ${total}`);\n" },
+    { "op": "save" },
+
+    // ── Phase 4: third file in a split below ────────────────────────────
+    { "op": "openFile", "path": "src/config.ts", "create": true, "split": "down" },
+    { "op": "type", "text": "export const CONFIG = {\n  retries: 3,\n  timeoutMs: 5000,\n};\n" },
+    { "op": "think", "ms": [400, 900] },
+
+    // Delete a block (select 2 lines, backspace), then retype it differently.
+    { "op": "selectLines", "from": 2, "to": 3 },
+    { "op": "pause", "ms": [300, 800] },
+    { "op": "deleteSelection" },
+    { "op": "type", "text": "  retries: 5,\n  timeoutMs: 10000,\n" },
+    { "op": "save" },
+
+    // ── Phase 5: random wandering between visible editors ───────────────
+    {
+      "op": "wander",
+      "ms": [6000, 12000],
+      "weights": { "scroll": 3, "switchGroup": 2, "moveCursor": 2, "pause": 3 }
+    },
+
+    // Occasionally (30%) add a small extra edit so runs differ.
+    {
+      "op": "maybe",
+      "p": 0.3,
+      "actions": [
+        { "op": "focusEditor", "path": "src/util.ts" },
+        { "op": "gotoLine", "line": "end" },
+        { "op": "type", "text": "\nexport const VERSION = 1;\n" },
+        { "op": "save" }
+      ]
+    },
+
+    // ── Phase 6: terminal ───────────────────────────────────────────────
+    { "op": "terminal", "action": "open", "name": "dev" },
+    { "op": "terminal", "action": "run", "command": "npx tsc --noEmit", "typing": true },
+    { "op": "think", "ms": [2000, 4000] },
+    { "op": "terminal", "action": "run", "command": "node -v", "typing": true },
+    { "op": "think", "ms": [800, 1500] },
+
+    // ── Phase 7: tidy up ────────────────────────────────────────────────
+    { "op": "focusEditor", "path": "src/config.ts" },
+    { "op": "saveAll" },
+    { "op": "closeEditor", "path": "src/config.ts" }
+  ]
+}

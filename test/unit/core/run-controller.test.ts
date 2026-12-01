@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EventBus, type RunEvent } from '../../../src/core/events';
-import { RunController } from '../../../src/core/run-controller';
+import { RunController, type RunSettings } from '../../../src/core/run-controller';
 import { RunState } from '../../../src/core/run-state';
 import type { WorkspacePort } from '../../../src/core/workspace-port';
 import { parseScript } from '../../../src/script/loader';
@@ -11,13 +11,17 @@ import { FakeEditor } from '../fakes/fake-editor';
 const logger: Logger = { log: () => undefined };
 const workspace: WorkspacePort = { createRoot: async () => 'C:\\scratch\\run-1' };
 
-function createController(editor: FakeEditor, events: EventBus<RunEvent>): RunController {
+function createController(
+  editor: FakeEditor,
+  events: EventBus<RunEvent>,
+  getSettings: () => RunSettings = () => ({ persona: 'careful', seed: 1337, speedMultiplier: 1 }),
+): RunController {
   return new RunController({
     clock: new FakeClock(),
     logger,
     events,
     workspace,
-    settings: { persona: 'careful', seed: 1337, speedMultiplier: 1 },
+    getSettings,
     createEditor: () => editor,
   });
 }
@@ -35,6 +39,7 @@ describe('RunController', () => {
     await createController(editor, events).run(script);
 
     expect(editor.typedChars).toEqual(['h', 'i']);
+    expect(states[0]).toBe(RunState.Running);
     expect(states.at(-1)).toBe(RunState.Stopped);
   });
 
@@ -48,5 +53,22 @@ describe('RunController', () => {
 
     expect(editor.typedChars).toEqual(['h']);
     expect(controller.state).toBe(RunState.Stopped);
+  });
+
+  it('re-reads settings for every run so persona changes apply', async () => {
+    const editor = new FakeEditor();
+    let persona = 'careful';
+    const reads: string[] = [];
+    const controller = createController(editor, new EventBus<RunEvent>(), () => {
+      reads.push(persona);
+      return { persona, seed: 1, speedMultiplier: 1 };
+    });
+    const script = parseScript('{"version":1,"actions":[{"op":"type","text":"a"}]}');
+
+    await controller.run(script);
+    persona = 'fast-sloppy';
+    await controller.run(script);
+
+    expect(reads).toEqual(['careful', 'fast-sloppy']);
   });
 });

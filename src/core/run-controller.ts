@@ -33,8 +33,8 @@ export interface RunControllerPorts {
   readonly events: EventBus<RunEvent>;
   /** Workspace sandbox provider. */
   readonly workspace: WorkspacePort;
-  /** Run settings snapshot. */
-  readonly settings: RunSettings;
+  /** Reads the current run settings when a run starts. */
+  readonly getSettings: () => RunSettings;
   /** Creates an editor adapter for the selected run root. */
   readonly createEditor: (rootPath: string) => EditorPort;
 }
@@ -55,12 +55,10 @@ export class RunController implements Disposable {
   public async run(script: GhostScript): Promise<void> {
     this.stop();
 
-    const personaName = script.persona ?? this.ports.settings.persona;
-    const persona = withSpeedMultiplier(
-      getPersona(personaName),
-      this.ports.settings.speedMultiplier,
-    );
-    const seed = script.seed ?? this.ports.settings.seed;
+    const settings = this.ports.getSettings();
+    const personaName = script.persona ?? settings.persona;
+    const persona = withSpeedMultiplier(getPersona(personaName), settings.speedMultiplier);
+    const seed = script.seed ?? settings.seed;
     const steps = compileScript({ script, persona, rng: createRng(seed) });
     const rootPath = await this.ports.workspace.createRoot(script.workspace);
 
@@ -73,6 +71,12 @@ export class RunController implements Disposable {
       events: this.ports.events,
     });
     const token = session.start();
+    this.ports.events.emit({
+      state: RunState.Running,
+      message: 'run started',
+      completedSteps: 0,
+      totalSteps: steps.length,
+    });
     const completion = scheduler
       .run(steps, token)
       .then(

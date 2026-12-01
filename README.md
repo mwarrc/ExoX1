@@ -8,9 +8,11 @@ Exo1X is deliberately visible: runs stay in scratch folders by default, a Stop b
 
 - Typing with log-normal inter-key delays, digraph speedups, symbol slowdowns, and punctuation pauses.
 - Seeded, replayable runs with three personas: `careful`, `fast-sloppy`, `live-coding-demo`.
-- JSON/JSONC action scripts (`openFile`, `type`, `think`) with editor IntelliSense.
+- JSON/JSONC action scripts (`openFile`, `focusEditor`, `type`, `think`) with editor IntelliSense.
+- Open files in split editor groups and switch back to an existing editor by path.
 - Pause / resume / stop from the status bar or keyboard, with immediate cancellation.
 - Scratch-workspace sandbox; writing into the current workspace requires a modal confirmation.
+- Exo1X activity-bar control panel with run buttons, live progress, and editable persona/seed/speed settings.
 
 Later milestones add the typo engine, edit patterns, editing/scroll ops, terminal policy, diff planning, and the optional Rust input bridge. See `AGENTS.md` for the full roadmap and safety rules.
 
@@ -25,8 +27,9 @@ Later milestones add the typo engine, edit patterns, editing/scroll ops, termina
    ```
 
 2. Press <kbd>F5</kbd> to launch an Extension Development Host.
-3. Open `scripts-examples/hello.ghost.json` and run **Exo1X: Run Script** from the Command Palette.
-4. Watch the status bar. Use **Exo1X: Pause**, **Exo1X: Resume**, or **Exo1X: Stop** (<kbd>Ctrl+Alt+Esc</kbd>).
+3. Open the **Exo1X** icon in the activity bar (left side) and click **Run Script**, or click **$(play) Exo1X: Run** in the status bar, then choose `scripts-examples/hello.ghost.json`.
+4. Watch the control panel or status bar. Use **Pause**, **Resume**, or **Stop** (<kbd>Ctrl+Alt+Esc</kbd>).
+5. Adjust persona, seed, and speed directly in the panel's **Settings** section, then click **Save Settings**.
 
 You can also select script text in any editor and run **Exo1X: Run Selected Script**.
 
@@ -48,6 +51,23 @@ You can also select script text in any editor and run **Exo1X: Run Selected Scri
 
 Individual actions may override `persona`, `seed`, and `id`. Seed and persona from settings are used when the script omits them.
 
+### Splitting and switching editors
+
+Add `"split": true` to `openFile` to open the document in a new editor group beside the active one. Use `focusEditor` with a path to return to an existing document; Exo1X reuses that document's editor group instead of opening a duplicate.
+
+```jsonc
+{ "op": "openFile", "path": "src/app.ts", "create": true },
+{ "op": "type", "text": "function main() {\n" },
+
+{ "op": "openFile", "path": "src/util.ts", "create": true, "split": true },
+{ "op": "type", "text": "export const answer = 42;\n" },
+
+{ "op": "focusEditor", "path": "src/app.ts" },
+{ "op": "type", "text": "  console.log(answer);\n}\n" }
+```
+
+The split direction follows VS Code's **Workbench › Editor: Open Side By Side Direction** setting (right by default). Try `scripts-examples/split-editors.ghost.json` for a complete example.
+
 ## Commands and shortcuts
 
 | Command | Shortcut |
@@ -58,8 +78,11 @@ Individual actions may override `persona`, `seed`, and `id`. Seed and persona fr
 | `ghosttype.resume` | <kbd>Ctrl+Alt+R</kbd> |
 | `ghosttype.stop` | <kbd>Ctrl+Alt+Esc</kbd> |
 | `ghosttype.pickPersona` | — |
+| `ghosttype.openPanel` | — |
 
-`ghosttype.recordStart`, `ghosttype.recordStop`, and `ghosttype.openPanel` are contributed but report that they are planned; they do nothing yet.
+`ghosttype.recordStart` and `ghosttype.recordStop` are contributed but report that they are planned; they do nothing yet.
+
+The control panel saves persona, seed, and speed to workspace settings when a folder is open, otherwise to user settings. The panel also lists later features without enabling them.
 
 ## Development
 

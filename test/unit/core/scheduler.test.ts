@@ -9,7 +9,7 @@ import { FakeClock } from '../fakes/fake-clock';
 import { FakeEditor } from '../fakes/fake-editor';
 
 const steps: readonly MicroStep[] = [
-  { kind: 'openFile', path: 'hello.ts', create: true },
+  { kind: 'openFile', path: 'hello.ts', create: true, split: false },
   { kind: 'key', char: 'h', delayMs: 12 },
   { kind: 'key', char: 'i', delayMs: 13 },
 ];
@@ -63,5 +63,21 @@ describe('ActionScheduler', () => {
     session.resume();
     await pending;
     expect(editor.typedChars).toEqual(['h', 'i']);
+  });
+
+  it('opens a split and switches editors before typing', async () => {
+    const editor = new FakeEditor();
+    const session = new Session();
+    const switching: readonly MicroStep[] = [
+      { kind: 'openFile', path: 'util.ts', create: true, split: true },
+      { kind: 'focusEditor', path: 'main.ts' },
+      { kind: 'key', char: 'x', delayMs: 0 },
+    ];
+
+    await createScheduler(editor, new FakeClock(), session).run(switching, session.start());
+
+    expect(editor.openedRequests).toEqual([{ path: 'util.ts', create: true, split: true }]);
+    expect(editor.focusedPaths).toEqual(['main.ts']);
+    expect(editor.typedChars).toEqual(['x']);
   });
 });

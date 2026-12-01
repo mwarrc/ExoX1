@@ -35,4 +35,26 @@ describe('compileScript', () => {
     expect(steps).toHaveLength(2);
     expect(steps[0]).toMatchObject({ kind: 'key', char: 'h' });
   });
+
+  it('compiles split opens and editor switches in order', () => {
+    const switching = parseScript(
+      '{"version":1,"actions":[' +
+        '{"op":"openFile","path":"a.ts"},' +
+        '{"op":"openFile","path":"b.ts","split":true},' +
+        '{"op":"focusEditor","path":"a.ts"}' +
+        ']}',
+    );
+
+    const steps = compileScript({
+      script: switching,
+      persona: personas.careful,
+      rng: createRng(1),
+    });
+
+    expect(steps).toEqual([
+      { kind: 'openFile', path: 'a.ts', create: true, split: false },
+      { kind: 'openFile', path: 'b.ts', create: true, split: true },
+      { kind: 'focusEditor', path: 'a.ts' },
+    ]);
+  });
 });

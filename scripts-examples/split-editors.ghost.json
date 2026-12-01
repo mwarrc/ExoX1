@@ -1,0 +1,26 @@
+{
+  // Opens two files side by side and moves between them while typing.
+  "version": 1,
+  "seed": 2024,
+  "persona": "careful",
+  "workspace": "scratch",
+  "actions": [
+    { "op": "openFile", "path": "src/app.ts", "create": true },
+    { "op": "type", "text": "function main() {\n" },
+    { "op": "think", "ms": [500, 1200] },
+
+    // Open a second editor in a new split and write the utility there.
+    { "op": "openFile", "path": "src/util.ts", "create": true, "split": true },
+    { "op": "type", "text": "export function add(a: number, b: number): number {\n  return a + b;\n}\n" },
+    { "op": "think", "ms": [600, 1400] },
+
+    // Jump back to the first editor and finish the function.
+    { "op": "focusEditor", "path": "src/app.ts" },
+    { "op": "type", "text": "  const total = add(1, 2);\n  console.log(total);\n}\n" },
+    { "op": "think", "ms": [500, 1000] },
+
+    // Return to the utility file for a final edit.
+    { "op": "focusEditor", "path": "src/util.ts" },
+    { "op": "type", "text": "\nexport const VERSION = 1;\n" }
+  ]
+}

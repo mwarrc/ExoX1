@@ -3,9 +3,10 @@ import type { EventBus, RunEvent } from '../core/events';
 import { RunState } from '../core/run-state';
 import { type Disposable, DisposableStore } from '../shared/disposable';
 
-/** Status-bar controls: run progress, pause/resume, and an always-visible stop button. */
+/** Status-bar controls: an idle run button, run progress, pause/resume, and stop. */
 export class StatusBarManager implements Disposable {
   private readonly store = new DisposableStore();
+  private readonly runItem: vscode.StatusBarItem;
   private readonly progressItem: vscode.StatusBarItem;
   private readonly pauseItem: vscode.StatusBarItem;
   private readonly stopItem: vscode.StatusBarItem;
@@ -13,12 +14,16 @@ export class StatusBarManager implements Disposable {
 
   /** Creates items and subscribes to run events. */
   public constructor(events: EventBus<RunEvent>) {
+    this.runItem = this.createItem('Exo1X run');
+    this.runItem.command = 'ghosttype.runScript';
+    this.runItem.text = '$(play) Exo1X: Run';
+    this.runItem.tooltip = 'Run an Exo1X script';
     this.progressItem = this.createItem('Exo1X progress');
     this.pauseItem = this.createItem('Exo1X pause or resume');
     this.stopItem = this.createItem('Exo1X stop');
     this.stopItem.command = 'ghosttype.stop';
     this.stopItem.text = '$(stop-circle) Exo1X: Stop';
-    this.hideAll();
+    this.showIdleControls();
     this.store.add(events.on((event) => this.handleRunEvent(event)));
   }
 
@@ -26,11 +31,12 @@ export class StatusBarManager implements Disposable {
   public handleRunEvent(event: RunEvent): void {
     this.lastState = event.state;
     if (event.state === RunState.Stopped) {
-      this.hideAll();
+      this.showIdleControls();
       this.setContext(false, false);
       return;
     }
 
+    this.runItem.hide();
     const completed = event.completedSteps ?? 0;
     const total = event.totalSteps ?? 0;
     this.progressItem.text = `$(sync~spin) Exo1X: ${completed}/${total}`;
@@ -65,10 +71,11 @@ export class StatusBarManager implements Disposable {
     return this.store.add(item);
   }
 
-  private hideAll(): void {
+  private showIdleControls(): void {
     this.progressItem.hide();
     this.pauseItem.hide();
     this.stopItem.hide();
+    this.runItem.show();
   }
 
   private setContext(running: boolean, paused: boolean): void {

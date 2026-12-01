@@ -33,6 +33,23 @@
               "op": { "const": "openFile" },
               "path": { "type": "string", "minLength": 1 },
               "create": { "type": "boolean", "default": true },
+              "split": {
+                "type": "boolean",
+                "default": false,
+                "description": "Open the file in a new editor group beside the active one."
+              },
+              "id": { "type": "string" },
+              "persona": { "type": "string", "enum": ["careful", "fast-sloppy", "live-coding-demo"] },
+              "seed": { "type": "integer" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["op", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "focusEditor" },
+              "path": { "type": "string", "minLength": 1 },
               "id": { "type": "string" },
               "persona": { "type": "string", "enum": ["careful", "fast-sloppy", "live-coding-demo"] },
               "seed": { "type": "integer" }

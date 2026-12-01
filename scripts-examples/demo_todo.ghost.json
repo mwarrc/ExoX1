@@ -1,0 +1,77 @@
+{
+  // Exo1X v1 demo script (~2 min). Builds a tiny typed todo module,
+  // then a main.ts that uses it. Same seed => same "human" timing.
+  "version": 1,
+  "seed": 1337,
+  "persona": "careful",
+  "workspace": "scratch",
+  "actions": [
+    // ---------- 1. Data model ----------
+    { "op": "openFile", "path": "todo.ts", "create": true },
+    { "op": "type", "text": "// Minimal todo list module\n\n" },
+    { "op": "think", "ms": [500, 1000] },
+    {
+      "op": "type",
+      "text": "export interface Todo {\n  id: number;\n  title: string;\n  done: boolean;\n}\n\n",
+    },
+    { "op": "think", "ms": [800, 1600] },
+
+    // ---------- 2. Class skeleton ----------
+    {
+      "op": "type",
+      "text": "export class TodoList {\n  private items: Todo[] = [];\n  private nextId = 1;\n\n",
+    },
+    { "op": "think", "ms": [700, 1500] },
+
+    // ---------- 3. add() ----------
+    {
+      "op": "type",
+      "text": "  add(title: string): Todo {\n    const todo: Todo = { id: this.nextId++, title, done: false };\n    this.items.push(todo);\n    return todo;\n  }\n\n",
+    },
+    { "op": "think", "ms": [900, 1800] },
+
+    // ---------- 4. toggle() ----------
+    {
+      "op": "type",
+      "text": "  toggle(id: number): boolean {\n    const todo = this.items.find((t) => t.id === id);\n    if (!todo) return false;\n    todo.done = !todo.done;\n    return true;\n  }\n\n",
+    },
+    { "op": "think", "ms": [800, 1500] },
+
+    // ---------- 5. remove() ----------
+    {
+      "op": "type",
+      "text": "  remove(id: number): void {\n    this.items = this.items.filter((t) => t.id !== id);\n  }\n\n",
+    },
+    { "op": "think", "ms": [600, 1200] },
+
+    // ---------- 6. summary() + close class ----------
+    {
+      "op": "type",
+      "text": "  summary(): string {\n    const done = this.items.filter((t) => t.done).length;\n    return `${done}/${this.items.length} completed`;\n  }\n}\n",
+    },
+    { "op": "think", "ms": [1200, 2200] },
+
+    // ---------- 7. Consumer file ----------
+    { "op": "openFile", "path": "main.ts", "create": true },
+    { "op": "type", "text": "import { TodoList } from './todo';\n\n" },
+    { "op": "think", "ms": [600, 1300] },
+    { "op": "type", "text": "const list = new TodoList();\n" },
+    {
+      "op": "type",
+      "text": "list.add('Write the demo script');\nlist.add('Record the screen capture');\nlist.add('Ship it');\n\n",
+    },
+    { "op": "think", "ms": [900, 1700] },
+    { "op": "type", "text": "list.toggle(1);\nlist.toggle(2);\n\n" },
+    { "op": "think", "ms": [700, 1400] },
+    { "op": "type", "text": "console.log(list.summary());\n" },
+    { "op": "think", "ms": [1000, 2000] },
+
+    // ---------- 8. Back to the first file for a small addition ----------
+    { "op": "openFile", "path": "todo.ts" },
+    { "op": "think", "ms": [600, 1200] },
+    {
+      "op": "type",
+      "text": "\n// TODO: persist items to disk\n",
+    },
+  ],
+}

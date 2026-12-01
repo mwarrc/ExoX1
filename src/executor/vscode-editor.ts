@@ -11,19 +11,48 @@ export class VscodeEditor implements EditorPort {
     this.rootUri = vscode.Uri.file(rootPath);
   }
 
-  /** Opens a workspace-relative document and focuses it. */
+  /** Opens a workspace-relative document, optionally in a new split. */
   public async openFile(request: OpenFileRequest): Promise<void> {
     const uri = this.resolveUri(request.path);
     if (request.create) {
       await this.ensureFileExists(uri);
     }
     const document = await vscode.workspace.openTextDocument(uri);
-    await vscode.window.showTextDocument(document, { preview: false });
+    await vscode.window.showTextDocument(
+      document,
+      request.split
+        ? { preview: false, preserveFocus: false, viewColumn: vscode.ViewColumn.Beside }
+        : { preview: false, preserveFocus: false },
+    );
+  }
+
+  /** Focuses an open document, reusing its existing editor group when possible. */
+  public async focusEditor(filePath: string): Promise<void> {
+    const uri = this.resolveUri(filePath);
+    const document = await vscode.workspace.openTextDocument(uri);
+    const viewColumn = this.findViewColumn(uri);
+    await vscode.window.showTextDocument(document, {
+      preview: false,
+      preserveFocus: false,
+      ...(viewColumn === undefined ? {} : { viewColumn }),
+    });
   }
 
   /** Types one character through the `type` command so editor features apply. */
   public async typeChar(char: string): Promise<void> {
     await vscode.commands.executeCommand('type', { text: char });
+  }
+
+  private findViewColumn(uri: vscode.Uri): vscode.ViewColumn | undefined {
+    const target = uri.toString();
+    for (const group of vscode.window.tabGroups.all) {
+      for (const tab of group.tabs) {
+        if (tab.input instanceof vscode.TabInputText && tab.input.uri.toString() === target) {
+          return group.viewColumn;
+        }
+      }
+    }
+    return undefined;
   }
 
   private resolveUri(relativePath: string): vscode.Uri {
@@ -41,6 +70,7 @@ export class VscodeEditor implements EditorPort {
       if (!isNotFound(error)) {
         throw error;
       }
+      await vscode.workspace.fs.createDirectory(vscode.Uri.file(path.dirname(uri.fsPath)));
       await vscode.workspace.fs.writeFile(uri, new Uint8Array());
     }
   }
