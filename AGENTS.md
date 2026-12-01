@@ -10,18 +10,6 @@ This file is the single source of truth for AI coding agents working in this rep
 
 ---
 
-## 1. Purpose and intended use
-
-**Intended use:** demos, screencasts, tutorials, onboarding videos, UI/UX testing of editors, teaching material, and developer-tool testing.
-
-**Out of scope (do not build, do not assist with):**
-- Faking activity on time trackers, "active status" monitors, or productivity-surveillance software.
-- Defeating proctored exams or assessments.
-- Inflating commit/contribution graphs or fabricating work history.
-- Anything that runs hidden or without a visible stop control.
-
-Agents must refuse to add features whose only purpose is evading detection of automation. Randomization exists for *natural-looking playback*, not for deception.
-
 ---
 
 ## 2. Tech stack (decided)

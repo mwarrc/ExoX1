@@ -16,7 +16,7 @@ export const panelMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ready') }),
   z.object({ type: z.literal('runScript') }),
   z.object({ type: z.literal('runSelection') }),
-  z.object({ type: z.literal('runRecentScript'), uri: z.string().min(1) }),
+  z.object({ type: z.literal('runRecentScript'), uri: z.string().min(1).max(4096) }),
   z.object({ type: z.literal('clearRecentScripts') }),
   z.object({ type: z.literal('pause') }),
   z.object({ type: z.literal('resume') }),

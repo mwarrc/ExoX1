@@ -233,6 +233,72 @@ export function renderPanelHtml(options: PanelHtmlOptions): string {
         font-size: 0.85em;
       }
 
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+      }
+
+      button.link {
+        flex: none;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--vscode-textLink-foreground);
+        font-size: 0.85em;
+      }
+
+      button.link:hover:not(:disabled) {
+        background: transparent;
+        text-decoration: underline;
+      }
+
+      .recent {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .recent button {
+        width: 100%;
+        padding: 5px 6px;
+        border: 1px solid transparent;
+        border-radius: 2px;
+        background: transparent;
+        color: var(--vscode-foreground);
+        text-align: left;
+      }
+
+      .recent button:hover:not(:disabled) {
+        background: var(--vscode-list-hoverBackground);
+      }
+
+      .recent-name,
+      .recent-folder {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .recent-name {
+        font-size: 0.9em;
+      }
+
+      .recent-folder {
+        opacity: 0.65;
+        font-size: 0.78em;
+      }
+
       .notice {
         min-height: 1.2em;
         margin: 0;
@@ -267,6 +333,16 @@ export function renderPanelHtml(options: PanelHtmlOptions): string {
         <button id="pauseResume" type="button" class="secondary" disabled>Pause</button>
         <button id="stop" type="button" class="danger" disabled>Stop</button>
       </div>
+      <p class="hint">Run Selection uses the text selected in the active or last focused editor.</p>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Recent scripts</h2>
+        <button id="clearRecent" class="link" type="button" disabled>Clear</button>
+      </div>
+      <ul id="recentList" class="recent"></ul>
+      <p id="recentEmpty" class="hint">No recent scripts yet. Use Run Script to choose one.</p>
     </section>
 
     <section class="card">
@@ -315,6 +391,7 @@ export function renderPanelHtml(options: PanelHtmlOptions): string {
           return document.getElementById(id);
         };
         let currentState = 'stopped';
+        let recentSignature = '';
 
         function setState(state) {
           currentState = state;
@@ -336,6 +413,46 @@ export function renderPanelHtml(options: PanelHtmlOptions): string {
           }, 4000);
         }
 
+        function renderRecent(items) {
+          const signature = items
+            .map(function (item) {
+              return item.uri + '\\n' + item.name + '\\n' + item.folder;
+            })
+            .join('\\n');
+          if (signature === recentSignature) {
+            return;
+          }
+          recentSignature = signature;
+
+          const list = byId('recentList');
+          list.textContent = '';
+          byId('recentEmpty').style.display = items.length > 0 ? 'none' : '';
+          byId('clearRecent').disabled = items.length === 0;
+
+          items.forEach(function (item) {
+            const li = document.createElement('li');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.title = item.uri;
+            button.addEventListener('click', function () {
+              vscode.postMessage({ type: 'runRecentScript', uri: item.uri });
+            });
+
+            const name = document.createElement('span');
+            name.className = 'recent-name';
+            name.textContent = item.name;
+
+            const folder = document.createElement('span');
+            folder.className = 'recent-folder';
+            folder.textContent = item.folder;
+
+            button.appendChild(name);
+            button.appendChild(folder);
+            li.appendChild(button);
+            list.appendChild(li);
+          });
+        }
+
         function applyState(message) {
           byId('status').textContent = message.statusText;
           const active = message.state === 'running' || message.state === 'paused';
@@ -343,6 +460,8 @@ export function renderPanelHtml(options: PanelHtmlOptions): string {
             active && message.totalSteps > 0
               ? message.completedSteps + ' / ' + message.totalSteps + ' steps'
               : '';
+
+          renderRecent(Array.isArray(message.recentScripts) ? message.recentScripts : []);
 
           const settings = message.settings;
           if (document.activeElement !== byId('persona')) {
@@ -365,6 +484,10 @@ export function renderPanelHtml(options: PanelHtmlOptions): string {
 
         byId('runSelection').addEventListener('click', function () {
           vscode.postMessage({ type: 'runSelection' });
+        });
+
+        byId('clearRecent').addEventListener('click', function () {
+          vscode.postMessage({ type: 'clearRecentScripts' });
         });
 
         byId('pauseResume').addEventListener('click', function () {

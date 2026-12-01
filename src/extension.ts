@@ -46,7 +46,7 @@ class ExtensionRuntime implements Disposable {
       }),
     );
     this.store.add(
-      vscode.window.onDidCloseTextDocument((document) => {
+      vscode.workspace.onDidCloseTextDocument((document) => {
         if (this.lastActiveTextEditor?.document.uri.toString() === document.uri.toString()) {
           this.lastActiveTextEditor = undefined;
         }
@@ -242,19 +242,19 @@ class ExtensionRuntime implements Disposable {
       return active;
     }
 
-    const visibleWithSelection = vscode.window.visibleTextEditors.find(
-      (editor) => !editor.document.isClosed && !editor.selection.isEmpty,
-    );
-    if (visibleWithSelection !== undefined) {
-      return visibleWithSelection;
-    }
-
     if (
       this.lastActiveTextEditor !== undefined &&
       !this.lastActiveTextEditor.document.isClosed &&
       !this.lastActiveTextEditor.selection.isEmpty
     ) {
       return this.lastActiveTextEditor;
+    }
+
+    const visibleWithSelection = vscode.window.visibleTextEditors.find(
+      (editor) => !editor.document.isClosed && !editor.selection.isEmpty,
+    );
+    if (visibleWithSelection !== undefined) {
+      return visibleWithSelection;
     }
 
     if (active !== undefined && !active.document.isClosed) {

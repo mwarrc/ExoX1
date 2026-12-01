@@ -29,6 +29,21 @@ describe('parsePanelMessage', () => {
     ).toBeUndefined();
   });
 
+  it('accepts recent-script actions', () => {
+    expect(parsePanelMessage({ type: 'runRecentScript', uri: 'file:///demo.ghost.json' })).toEqual({
+      type: 'runRecentScript',
+      uri: 'file:///demo.ghost.json',
+    });
+    expect(parsePanelMessage({ type: 'clearRecentScripts' })).toEqual({
+      type: 'clearRecentScripts',
+    });
+  });
+
+  it('rejects recent-script actions without a URI', () => {
+    expect(parsePanelMessage({ type: 'runRecentScript' })).toBeUndefined();
+    expect(parsePanelMessage({ type: 'runRecentScript', uri: '' })).toBeUndefined();
+  });
+
   it('rejects unknown message types and non-objects', () => {
     expect(parsePanelMessage({ type: 'deleteEverything' })).toBeUndefined();
     expect(parsePanelMessage('runScript')).toBeUndefined();

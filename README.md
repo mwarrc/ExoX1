@@ -13,6 +13,7 @@ Exo1X is deliberately visible: runs stay in scratch folders by default, a Stop b
 - Pause / resume / stop from the status bar or keyboard, with immediate cancellation.
 - Scratch-workspace sandbox; writing into the current workspace requires a modal confirmation.
 - Exo1X activity-bar control panel with run buttons, live progress, and editable persona/seed/speed settings.
+- Recent-script history shared across VS Code windows, with one-click reruns from the panel or the status-bar button.
 
 Later milestones add the typo engine, edit patterns, editing/scroll ops, terminal policy, diff planning, and the optional Rust input bridge. See `AGENTS.md` for the full roadmap and safety rules.
 
@@ -31,7 +32,9 @@ Later milestones add the typo engine, edit patterns, editing/scroll ops, termina
 4. Watch the control panel or status bar. Use **Pause**, **Resume**, or **Stop** (<kbd>Ctrl+Alt+Esc</kbd>).
 5. Adjust persona, seed, and speed directly in the panel's **Settings** section, then click **Save Settings**.
 
-You can also select script text in any editor and run **Exo1X: Run Selected Script**.
+After the first run, **Run Script** shows your recent scripts first, so you can rerun one without reopening a folder. The panel keeps the same list with one-click buttons and a **Clear** action. Recent scripts are stored in extension global state and shared by all VS Code windows.
+
+You can also select script text in any editor and run **Exo1X: Run Selected Script**. The panel's **Run Selection** button uses the selection in the active editor, or in the last editor that had focus when the panel itself has focus. To run a whole script file without selecting it, use **Run Script**.
 
 ## Script format
 
@@ -79,6 +82,8 @@ The split direction follows VS Code's **Workbench › Editor: Open Side By Side 
 | `ghosttype.stop` | <kbd>Ctrl+Alt+Esc</kbd> |
 | `ghosttype.pickPersona` | — |
 | `ghosttype.openPanel` | — |
+
+`ghosttype.runScript` opens a Quick Pick containing recent scripts plus **Browse for a script…**. Recent scripts are also available as buttons in the activity-bar panel.
 
 `ghosttype.recordStart` and `ghosttype.recordStop` are contributed but report that they are planned; they do nothing yet.
 

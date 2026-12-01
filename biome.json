@@ -31,7 +31,8 @@
       ".vscode-test",
       "*.vsix",
       "schemas",
-      "scripts-examples/**"
+      "scripts-examples/**",
+      "code_use_examples/**"
     ]
   }
 }

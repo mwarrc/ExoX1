@@ -18,12 +18,18 @@ export const recentScriptSchema = z.object({
 /** A script file remembered from a previous run. */
 export type RecentScript = z.infer<typeof recentScriptSchema>;
 
-const recentScriptsSchema = z.array(recentScriptSchema);
-
 /** Parses persisted recent-script data, discarding malformed entries. */
 export function parseRecentScripts(value: unknown): readonly RecentScript[] {
-  const result = recentScriptsSchema.safeParse(value);
-  return result.success ? result.data.slice(0, maxRecentScripts) : [];
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const scripts = value.flatMap((entry) => {
+    const result = recentScriptSchema.safeParse(entry);
+    return result.success ? [result.data] : [];
+  });
+
+  return scripts.slice(0, maxRecentScripts);
 }
 
 /** Moves a script to the front, deduplicating by URI and enforcing the limit. */

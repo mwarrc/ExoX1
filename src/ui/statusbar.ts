@@ -17,7 +17,7 @@ export class StatusBarManager implements Disposable {
     this.runItem = this.createItem('Exo1X run');
     this.runItem.command = 'ghosttype.runScript';
     this.runItem.text = '$(play) Exo1X: Run';
-    this.runItem.tooltip = 'Run an Exo1X script';
+    this.runItem.tooltip = 'Run a recent Exo1X script or browse for one';
     this.progressItem = this.createItem('Exo1X progress');
     this.pauseItem = this.createItem('Exo1X pause or resume');
     this.stopItem = this.createItem('Exo1X stop');

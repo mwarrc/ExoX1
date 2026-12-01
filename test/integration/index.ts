@@ -1,5 +1,5 @@
 import * as assert from 'node:assert';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import * as vscode from 'vscode';
@@ -23,6 +23,7 @@ export async function run(): Promise<void> {
 
   await vscode.commands.executeCommand('ghosttype.openPanel');
   await exerciseEditorSwitching();
+  await exerciseRunSelectionAfterPanelFocus();
 }
 
 /** Verifies split opens, typing in the new group, and switching back by path. */
@@ -55,6 +56,35 @@ async function exerciseEditorSwitching(): Promise<void> {
   } finally {
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
     // NOTE: Windows can briefly hold file watcher handles; cleanup is best effort.
+    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(
+      () => undefined,
+    );
+  }
+}
+
+/** Verifies a selection survives panel focus and can be used by Run Selection. */
+async function exerciseRunSelectionAfterPanelFocus(): Promise<void> {
+  const root = await mkdtemp(path.join(tmpdir(), 'exo1x-selection-'));
+  const scriptPath = path.join(root, 'selection.ghost.json');
+  await writeFile(scriptPath, '{"version":1,"actions":[{"op":"think","ms":[0,0]}]}', 'utf8');
+
+  try {
+    const document = await vscode.workspace.openTextDocument(vscode.Uri.file(scriptPath));
+    const editor = await vscode.window.showTextDocument(document, { preview: false });
+    editor.selection = new vscode.Selection(
+      document.positionAt(0),
+      document.positionAt(document.getText().length),
+    );
+
+    await vscode.commands.executeCommand('ghosttype.openPanel');
+    assert.ok(
+      vscode.window.visibleTextEditors.some((visible) => !visible.selection.isEmpty),
+      'the script selection should remain available while the panel has focus',
+    );
+
+    await vscode.commands.executeCommand('ghosttype.runSelection');
+  } finally {
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
     await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(
       () => undefined,
     );

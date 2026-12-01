@@ -13,4 +13,6 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Permanent `$(play) Exo1X: Run` status-bar button for one-click script selection.
 - Activity-bar control panel with run/pause/stop controls, live progress, and persona, seed, and speed settings.
 - Split-editor support with `openFile.split` and path-based `focusEditor` switching, plus a `split-editors` example script.
+- Recent-script history persisted in global state, shown in the control panel and in the Run Script Quick Pick.
+- Run Selection now falls back to the last focused editor when the activity-bar panel has focus.
 - Minimal integration test that checks command registration.
