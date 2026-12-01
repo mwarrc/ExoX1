@@ -1,0 +1,16 @@
+{
+  // Exo1X v1 script. Comments and trailing commas are supported.
+  "version": 1,
+  "seed": 1337,
+  "persona": "careful",
+  "workspace": "scratch",
+  "actions": [
+    { "op": "openFile", "path": "hello.ts", "create": true },
+    {
+      "op": "type",
+      "text": "function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n",
+    },
+    { "op": "think", "ms": [600, 1400] },
+    { "op": "type", "text": "console.log(greet('world'));\n" },
+  ],
+}

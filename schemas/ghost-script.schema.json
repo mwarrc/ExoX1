@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Exo1X action script",
+  "type": "object",
+  "required": ["version", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "persona": {
+      "type": "string",
+      "enum": ["careful", "fast-sloppy", "live-coding-demo"]
+    },
+    "workspace": {
+      "type": "string",
+      "enum": ["scratch", "current"],
+      "default": "scratch"
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["op", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "openFile" },
+              "path": { "type": "string", "minLength": 1 },
+              "create": { "type": "boolean", "default": true },
+              "id": { "type": "string" },
+              "persona": { "type": "string", "enum": ["careful", "fast-sloppy", "live-coding-demo"] },
+              "seed": { "type": "integer" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["op", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "type" },
+              "text": { "type": "string" },
+              "id": { "type": "string" },
+              "persona": { "type": "string", "enum": ["careful", "fast-sloppy", "live-coding-demo"] },
+              "seed": { "type": "integer" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["op", "ms"],
+            "additionalProperties": false,
+            "properties": {
+              "op": { "const": "think" },
+              "ms": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": { "type": "integer", "minimum": 0 }
+              },
+              "id": { "type": "string" },
+              "persona": { "type": "string", "enum": ["careful", "fast-sloppy", "live-coding-demo"] },
+              "seed": { "type": "integer" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "name": "exo1x",
+  "displayName": "Exo1X",
+  "description": "Simulates a human developer at work for demos, screencasts, tutorials, and editor testing.",
+  "version": "0.1.0",
+  "publisher": "exo1x",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": ["Other"],
+  "keywords": ["demo", "screencast", "typing", "automation"],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "activationEvents": [
+    "onCommand:ghosttype.runScript",
+    "onCommand:ghosttype.runSelection",
+    "onCommand:ghosttype.pause",
+    "onCommand:ghosttype.resume",
+    "onCommand:ghosttype.stop",
+    "onCommand:ghosttype.recordStart",
+    "onCommand:ghosttype.recordStop",
+    "onCommand:ghosttype.pickPersona",
+    "onCommand:ghosttype.openPanel"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "ghosttype.runScript",
+        "title": "Exo1X: Run Script"
+      },
+      {
+        "command": "ghosttype.runSelection",
+        "title": "Exo1X: Run Selected Script"
+      },
+      {
+        "command": "ghosttype.pause",
+        "title": "Exo1X: Pause"
+      },
+      {
+        "command": "ghosttype.resume",
+        "title": "Exo1X: Resume"
+      },
+      {
+        "command": "ghosttype.stop",
+        "title": "Exo1X: Stop"
+      },
+      {
+        "command": "ghosttype.recordStart",
+        "title": "Exo1X: Start Recording"
+      },
+      {
+        "command": "ghosttype.recordStop",
+        "title": "Exo1X: Stop Recording"
+      },
+      {
+        "command": "ghosttype.pickPersona",
+        "title": "Exo1X: Pick Persona"
+      },
+      {
+        "command": "ghosttype.openPanel",
+        "title": "Exo1X: Open Control Panel"
+      }
+    ],
+    "configuration": {
+      "title": "Exo1X",
+      "properties": {
+        "ghosttype.persona": {
+          "type": "string",
+          "enum": ["careful", "fast-sloppy", "live-coding-demo"],
+          "default": "careful",
+          "description": "Typing persona used when a script does not specify one."
+        },
+        "ghosttype.seed": {
+          "type": "number",
+          "default": 1337,
+          "description": "Seed used when a script does not specify one."
+        },
+        "ghosttype.speedMultiplier": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.1,
+          "maximum": 5,
+          "description": "Global multiplier applied to all typing delays."
+        },
+        "ghosttype.typoRate": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Reserved for the typo engine (planned for milestone M2)."
+        },
+        "ghosttype.terminal.mode": {
+          "type": "string",
+          "enum": ["confirm", "allowlist", "dryRun"],
+          "default": "confirm",
+          "description": "Terminal command policy; terminal actions arrive in milestone M4."
+        },
+        "ghosttype.terminal.allowlist": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Regular expressions allowed when terminal.mode is allowlist."
+        },
+        "ghosttype.bridge.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reserved for the native input bridge (planned for milestone M6)."
+        },
+        "ghosttype.bridge.helperPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to ghosttype-helper.exe when the bridge is enabled."
+        },
+        "ghosttype.overrides.autoClosing": {
+          "type": "boolean",
+          "default": false,
+          "description": "Temporarily disable bracket and quote auto-closing during a run."
+        },
+        "ghosttype.overrides.suggestions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Temporarily disable suggestions and inline suggestions during a run."
+        },
+        "ghosttype.verify.mode": {
+          "type": "string",
+          "enum": ["off", "warn", "strict"],
+          "default": "warn",
+          "description": "Verification policy; document verification arrives in milestone M2."
+        },
+        "ghosttype.killswitch.keybinding": {
+          "type": "string",
+          "default": "ctrl+alt+esc",
+          "description": "Documents the configured stop shortcut; the shortcut is currently fixed in package.json."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "ghosttype.stop",
+        "key": "ctrl+alt+esc",
+        "when": "ghosttype.running"
+      },
+      {
+        "command": "ghosttype.pause",
+        "key": "ctrl+alt+p",
+        "when": "ghosttype.running && !ghosttype.paused"
+      },
+      {
+        "command": "ghosttype.resume",
+        "key": "ctrl+alt+r",
+        "when": "ghosttype.paused"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "*.ghost.json",
+        "url": "./schemas/ghost-script.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test:unit": "vitest run",
+    "test:integration": "tsc -p tsconfig.integration.json && node test/integration/run-test.mjs",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.93.0",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.0",
+    "mocha": "^11.0.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
